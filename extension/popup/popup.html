@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phish Proof</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <span class="shield-icon">🛡️</span>
+                <h1>Phish Proof</h1>
+            </div>
+            <div class="status-indicator" id="status-indicator">
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-text" id="status-text">Checking...</span>
+            </div>
+        </div>
+
+        <!-- Current Page Status -->
+        <div class="current-page" id="current-page">
+            <h3>Current Page</h3>
+            <div class="page-info">
+                <div class="url-display" id="url-display">Loading...</div>
+                <div class="classification-result" id="classification-result">
+                    <span class="classification" id="classification">Unknown</span>
+                    <span class="confidence" id="confidence"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button id="recheck-btn" class="btn btn-primary" title="Check current page again">
+                <span class="icon">🔄</span>
+                Recheck Page
+            </button>
+            
+            <button id="feedback-btn" class="btn btn-secondary" title="Report incorrect classification">
+                <span class="icon">📝</span>
+                Report Issue
+            </button>
+        </div>
+
+        <!-- Settings -->
+        <div class="settings">
+            <div class="setting-item">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="extension-toggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="setting-label">Enable Protection</span>
+            </div>
+            
+            <div class="setting-item">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="notifications-toggle">
+                    <span class="slider"></span>
+                </label>
+                <span class="setting-label">Show Notifications</span>
+            </div>
+        </div>
+
+        <!-- Feedback Modal (Hidden by default) -->
+        <div class="modal" id="feedback-modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Report Classification Issue</h3>
+                    <button class="close-btn" id="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Help us improve by reporting incorrect classifications:</p>
+                    <div class="feedback-options">
+                        <label>
+                            <input type="radio" name="user-classification" value="legitimate">
+                            This is a legitimate website
+                        </label>
+                        <label>
+                            <input type="radio" name="user-classification" value="phishing">
+                            This is a phishing website
+                        </label>
+                    </div>
+                    <textarea id="feedback-comment" placeholder="Additional comments (optional)..." rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button id="submit-feedback" class="btn btn-primary">Submit Feedback</button>
+                    <button id="cancel-feedback" class="btn btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="stats" id="stats">
+                <span class="stat-item">
+                    <span class="stat-label">Protected Sites:</span>
+                    <span class="stat-value" id="protected-count">0</span>
+                </span>
+            </div>
+            <div class="version">v1.0.0</div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html> 

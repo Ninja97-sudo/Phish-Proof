@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phish Proof - Enhanced Feedback Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            color: #333;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            color: #666;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .stat-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+        
+        .controls-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+        
+        .search-box {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            width: 100%;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .feedback-table {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .table-header {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .table-title {
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-correct {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+        
+        .status-incorrect {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+        
+        .url-cell {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .timestamp {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .action-btn.delete {
+            color: #ff6b6b;
+        }
+        
+        .action-btn.view {
+            color: #667eea;
+        }
+        
+        .no-feedback {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+        }
+        
+        .loading i {
+            font-size: 2em;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #000;
+        }
+        
+        .export-options {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .export-option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .export-option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .export-option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .retrain-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .retrain-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .retrain-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .retrain-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .retrain-stat {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .retrain-stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .retrain-stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .retrain-ready {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .retrain-waiting {
+            background: linear-gradient(45deg, #ff9800, #f57c00);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Phish Proof Feedback Dashboard</h1>
+            <p>Monitor user feedback and model performance in real-time</p>
+        </div>
+        
+        <div id="stats-container" class="stats-grid">
+            <!-- Stats will be loaded here -->
+        </div>
+        
+        <div id="retrain-container" class="retrain-section" style="display: none;">
+            <!-- Retraining info will be loaded here -->
+        </div>
+        
+        <div class="controls-section">
+            <div class="controls-grid">
+                <div>
+                    <input type="text" id="search-box" class="search-box" placeholder="🔍 Search URLs, comments, or classifications...">
+                </div>
+                <button class="btn" onclick="loadFeedback()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="btn btn-success" onclick="showExportModal()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button class="btn btn-danger" onclick="clearAllFeedback()">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+                <button class="btn btn-success" onclick="checkRetrainStatus()">
+                    <i class="fas fa-brain"></i> Check Retraining
+                </button>
+            </div>
+        </div>
+        
+        <div class="feedback-table">
+            <div class="table-header">
+                <div class="table-title">
+                    <i class="fas fa-table"></i> User Feedback
+                </div>
+                <div id="feedback-count">Loading...</div>
+            </div>
+            <div id="feedback-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Loading feedback...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-download"></i> Export Feedback Data</h2>
+                <span class="close" onclick="closeExportModal()">&times;</span>
+            </div>
+            <div class="export-options">
+                <div class="export-option" onclick="exportToCSV()">
+                    <h3><i class="fas fa-file-csv"></i> Export to CSV</h3>
+                    <p>Download as CSV file for Excel or Google Sheets</p>
+                </div>
+                <div class="export-option" onclick="exportToJSON()">
+                    <h3><i class="fas fa-file-code"></i> Export to JSON</h3>
+                    <p>Download as JSON file for data processing</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000';
+        let allFeedback = [];
+        let filteredFeedback = [];
+        let currentPage = 1;
+        const itemsPerPage = 20;
+        
+        // Load feedback on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFeedback();
+            setupSearch();
+            checkRetrainStatus();
+        });
+        
+        function setupSearch() {
+            const searchBox = document.getElementById('search-box');
+            searchBox.addEventListener('input', function() {
+                filterFeedback(this.value);
+            });
+        }
+        
+        function filterFeedback(searchTerm) {
+            if (!searchTerm.trim()) {
+                filteredFeedback = allFeedback;
+            } else {
+                const term = searchTerm.toLowerCase();
+                filteredFeedback = allFeedback.filter(feedback => 
+                    feedback.url.toLowerCase().includes(term) ||
+                    feedback.predicted.toLowerCase().includes(term) ||
+                    feedback.actual.toLowerCase().includes(term) ||
+                    (feedback.comment && feedback.comment.toLowerCase().includes(term))
+                );
+            }
+            currentPage = 1;
+            displayFeedback(filteredFeedback);
+        }
+        
+        async function loadFeedback() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/feedback`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    allFeedback = data.feedback;
+                    filteredFeedback = allFeedback;
+                    displayStats(data.stats);
+                    displayFeedback(filteredFeedback);
+                    updateFeedbackCount();
+                } else {
+                    showError('Failed to load feedback: ' + data.error);
+                }
+            } catch (error) {
+                showError('Error loading feedback: ' + error.message);
+            }
+        }
+        
+        function displayStats(stats) {
+            const statsContainer = document.getElementById('stats-container');
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                    <div class="stat-number">${stats.total_feedback}</div>
+                    <div class="stat-label">Total Feedback</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-number">${stats.correct_predictions}</div>
+                    <div class="stat-label">Correct Predictions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                    <div class="stat-number">${stats.incorrect_predictions}</div>
+                    <div class="stat-label">Incorrect Predictions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-number">${stats.accuracy.toFixed(1)}%</div>
+                    <div class="stat-label">Model Accuracy</div>
+                </div>
+            `;
+        }
+        
+        function displayFeedback(feedbackList) {
+            const container = document.getElementById('feedback-container');
+            
+            if (!feedbackList || feedbackList.length === 0) {
+                container.innerHTML = '<div class="no-feedback"><i class="fas fa-inbox"></i><p>No feedback received yet.</p></div>';
+                return;
+            }
+            
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = feedbackList.slice(startIndex, endIndex);
+            
+            const table = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>URL</th>
+                            <th>Predicted</th>
+                            <th>Actual</th>
+                            <th>Status</th>
+                            <th>Comment</th>
+                            <th>Timestamp</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${pageData.map(feedback => `
+                            <tr>
+                                <td class="url-cell" title="${feedback.url}">${feedback.url}</td>
+                                <td>${feedback.predicted}</td>
+                                <td>${feedback.actual}</td>
+                                <td>
+                                    <span class="status-badge ${feedback.predicted === feedback.actual ? 'status-correct' : 'status-incorrect'}">
+                                        ${feedback.predicted === feedback.actual ? 'Correct' : 'Incorrect'}
+                                    </span>
+                                </td>
+                                <td>${feedback.comment || '-'}</td>
+                                <td class="timestamp">${formatTimestamp(feedback.timestamp)}</td>
+                                <td>
+                                    <button class="action-btn view" onclick="viewFeedback('${feedback.id}')" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="action-btn delete" onclick="deleteFeedback('${feedback.id}')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                ${generatePagination(feedbackList.length)}
+            `;
+            
+            container.innerHTML = table;
+        }
+        
+        function generatePagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            if (totalPages <= 1) return '';
+            
+            let pagination = '<div class="pagination">';
+            
+            for (let i = 1; i <= totalPages; i++) {
+                pagination += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            
+            pagination += '</div>';
+            return pagination;
+        }
+        
+        function goToPage(page) {
+            currentPage = page;
+            displayFeedback(filteredFeedback);
+        }
+        
+        function updateFeedbackCount() {
+            const countElement = document.getElementById('feedback-count');
+            countElement.textContent = `${filteredFeedback.length} feedback entries`;
+        }
+        
+        async function deleteFeedback(feedbackId) {
+            if (!confirm('Are you sure you want to delete this feedback?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/feedback/${feedbackId}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    loadFeedback();
+                } else {
+                    const data = await response.json();
+                    alert('Failed to delete feedback: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error deleting feedback: ' + error.message);
+            }
+        }
+        
+        async function clearAllFeedback() {
+            if (!confirm('Are you sure you want to clear ALL feedback? This action cannot be undone.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/feedback/clear`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    loadFeedback();
+                } else {
+                    const data = await response.json();
+                    alert('Failed to clear feedback: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error clearing feedback: ' + error.message);
+            }
+        }
+        
+        function showExportModal() {
+            document.getElementById('exportModal').style.display = 'block';
+        }
+        
+        function closeExportModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+        
+        function exportToCSV() {
+            const csvContent = generateCSV();
+            downloadFile(csvContent, 'phish_proof_feedback.csv', 'text/csv');
+            closeExportModal();
+        }
+        
+        function exportToJSON() {
+            const jsonContent = JSON.stringify(allFeedback, null, 2);
+            downloadFile(jsonContent, 'phish_proof_feedback.json', 'application/json');
+            closeExportModal();
+        }
+        
+        function generateCSV() {
+            const headers = ['ID', 'URL', 'Predicted', 'Actual', 'Comment', 'Timestamp', 'User Agent'];
+            const csvRows = [headers.join(',')];
+            
+            allFeedback.forEach(feedback => {
+                const row = [
+                    feedback.id,
+                    `"${feedback.url}"`,
+                    feedback.predicted,
+                    feedback.actual,
+                    `"${feedback.comment || ''}"`,
+                    feedback.timestamp,
+                    `"${feedback.user_agent || ''}"`
+                ];
+                csvRows.push(row.join(','));
+            });
+            
+            return csvRows.join('\n');
+        }
+        
+        function downloadFile(content, filename, contentType) {
+            const blob = new Blob([content], { type: contentType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+
+        
+        function viewFeedback(feedbackId) {
+            const feedback = allFeedback.find(f => f.id === feedbackId);
+            if (feedback) {
+                const details = `
+ID: ${feedback.id}
+URL: ${feedback.url}
+Predicted: ${feedback.predicted}
+Actual: ${feedback.actual}
+Comment: ${feedback.comment || 'None'}
+Timestamp: ${formatTimestamp(feedback.timestamp)}
+User Agent: ${feedback.user_agent || 'Unknown'}
+                `;
+                alert(details);
+            }
+        }
+        
+        function formatTimestamp(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleString();
+        }
+        
+        function showError(message) {
+            const container = document.getElementById('feedback-container');
+            container.innerHTML = `<div class="error"><i class="fas fa-exclamation-triangle"></i> ${message}</div>`;
+        }
+        
+        async function checkRetrainStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/retrain/status`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayRetrainStatus(data);
+                } else {
+                    console.error('Failed to get retrain status:', data.error);
+                }
+            } catch (error) {
+                console.error('Error checking retrain status:', error);
+            }
+        }
+        
+        function displayRetrainStatus(data) {
+            const container = document.getElementById('retrain-container');
+            const stats = data.retraining_stats;
+            
+            if (!stats) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            const statusClass = data.should_retrain ? 'retrain-ready' : 'retrain-waiting';
+            const statusText = data.should_retrain ? 'Ready to Retrain!' : 'Waiting for More Feedback';
+            
+            container.innerHTML = `
+                <div class="retrain-header">
+                    <div class="retrain-title">
+                        <i class="fas fa-brain"></i> Model Retraining Status
+                    </div>
+                    <div class="${statusClass}">
+                        ${statusText}
+                    </div>
+                </div>
+                <div class="retrain-stats">
+                    <div class="retrain-stat">
+                        <div class="retrain-stat-value">${stats.total_feedback}</div>
+                        <div class="retrain-stat-label">Total Feedback</div>
+                    </div>
+                    <div class="retrain-stat">
+                        <div class="retrain-stat-value">${stats.incorrect_predictions}</div>
+                        <div class="retrain-stat-label">Incorrect Predictions</div>
+                    </div>
+                    <div class="retrain-stat">
+                        <div class="retrain-stat-value">${stats.min_threshold}</div>
+                        <div class="retrain-stat-label">Min Threshold</div>
+                    </div>
+                    <div class="retrain-stat">
+                        <div class="retrain-stat-value">${stats.accuracy_impact.toFixed(1)}%</div>
+                        <div class="retrain-stat-label">Accuracy Impact</div>
+                    </div>
+                </div>
+                <div style="text-align: center; color: #666; font-size: 0.9em;">
+                    ${data.retrain_reason}
+                </div>
+            `;
+            
+            container.style.display = 'block';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('exportModal');
+            if (event.target === modal) {
+                closeExportModal();
+            }
+        }
+    </script>
+</body>
+</html> 
